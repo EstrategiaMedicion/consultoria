@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Estrategia y Medición Consultores</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+body{
+font-family: Arial;
+margin:0;
+background:#0b0f19;
+color:white;
+}
+
+header{
+background:#111827;
+padding:40px;
+text-align:center;
+}
+
+header img{
+width:140px;
+}
+
+section{
+padding:50px 10%;
+}
+
+h1,h2{
+color:#3fa63f;
+}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+gap:20px;
+}
+
+.card{
+background:#1f2937;
+padding:25px;
+border-radius:10px;
+text-align:center;
+}
+
+#map{
+height:450px;
+border-radius:10px;
+}
+
+input{
+padding:8px;
+margin:5px;
+}
+
+button{
+background:#3fa63f;
+border:none;
+padding:10px 20px;
+color:white;
+cursor:pointer;
+border-radius:5px;
+}
+
+table{
+width:100%;
+margin-top:20px;
+border-collapse:collapse;
+}
+
+td,th{
+padding:10px;
+border-bottom:1px solid #444;
+}
+
+footer{
+text-align:center;
+padding:20px;
+background:#111827;
+color:#aaa;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+
+<img src="logo.png">
+
+<h1>Estrategia y Medición Consultores</h1>
+
+<p>Inteligencia electoral | Consultoría política | Análisis de opinión pública</p>
+
+</header>
+
+<section>
+
+<h2>Dashboard Electoral</h2>
+
+<div class="grid">
+
+<div class="card">
+<h3 id="primero">0%</h3>
+<p>Primer Lugar</p>
+</div>
+
+<div class="card">
+<h3 id="segundo">0%</h3>
+<p>Segundo Lugar</p>
+</div>
+
+<div class="card">
+<h3 id="diferencia">0%</h3>
+<p>Diferencia</p>
+</div>
+
+</div>
+
+</section>
+
+<section>
+
+<h2>Mapa Electoral – Estado de México</h2>
+
+<div id="map"></div>
+
+</section>
+
+<section>
+
+<h2>Simulador de Encuesta (Candidatos Ilimitados)</h2>
+
+<button onclick="agregar()">Agregar Candidato</button>
+
+<table id="tabla">
+
+<tr>
+<th>Candidato</th>
+<th>%</th>
+</tr>
+
+<tr>
+<td><input placeholder="Nombre"></td>
+<td><input type="number" placeholder="%"></td>
+</tr>
+
+</table>
+
+<br>
+
+<button onclick="generar()">Generar Gráfica</button>
+
+<canvas id="grafica"></canvas>
+
+</section>
+
+<footer>
+
+Estrategia y Medición Consultores  
+Plataforma de Inteligencia Electoral
+
+</footer>
+
+<script>
+
+/* MAPA */
+
+var map = L.map('map').setView([19.35,-99.65],8);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+maxZoom:18
+}).addTo(map);
+
+var municipios = [
+
+["Toluca",19.2826,-99.6557],
+["Ecatepec",19.6018,-99.0507],
+["Naucalpan",19.475,-99.237],
+["Tlalnepantla",19.536,-99.194],
+["Nezahualcóyotl",19.400,-99.014]
+
+];
+
+municipios.forEach(function(m){
+
+L.marker([m[1],m[2]])
+.addTo(map)
+.bindPopup(m[0]);
+
+});
+
+
+/* SIMULADOR */
+
+function agregar(){
+
+let tabla=document.getElementById("tabla")
+
+let fila=tabla.insertRow()
+
+let c1=fila.insertCell(0)
+let c2=fila.insertCell(1)
+
+c1.innerHTML='<input placeholder="Nombre">'
+c2.innerHTML='<input type="number" placeholder="%">'
+
+}
+
+let chart;
+
+function generar(){
+
+let nombres=[]
+let valores=[]
+
+let filas=document.querySelectorAll("#tabla tr")
+
+filas.forEach((fila,i)=>{
+
+if(i>0){
+
+let nombre=fila.cells[0].children[0].value
+let valor=fila.cells[1].children[0].value
+
+if(nombre!=""){
+
+nombres.push(nombre)
+valores.push(valor)
+
+}
+
+}
+
+})
+
+if(chart){
+chart.destroy()
+}
+
+chart=new Chart(document.getElementById("grafica"),{
+
+type:"bar",
+
+data:{
+labels:nombres,
+
+datasets:[{
+label:"Intención de voto %",
+data:valores
+}]
+}
+
+})
+
+let orden=[...valores].sort((a,b)=>b-a)
+
+document.getElementById("primero").innerText=orden[0]+"%"
+document.getElementById("segundo").innerText=orden[1]+"%"
+document.getElementById("diferencia").innerText=(orden[0]-orden[1])+"%"
+
+}
+
+</script>
+
+</body>
+</html>
